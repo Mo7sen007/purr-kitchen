@@ -73,12 +73,12 @@ jobs:
           cd /tmp/godot-dl
           # gh/API download: plain curl to release assets 404s from some runners.
           gh release download "${GODOT_RELEASE}" -R godotengine/godot \
-            -p "Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip" \
-            -p "Godot_${GODOT_RELEASE}_mono_export_templates.tpz" \
+            -p "Godot_v${GODOT_RELEASE}_mono_linux_x86_64.zip" \
+            -p "Godot_v${GODOT_RELEASE}_mono_export_templates.tpz" \
             --dir /tmp/godot-dl
           ls -lh
-          unzip -q "Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip" -d ~/godot
-          unzip -q "Godot_${GODOT_RELEASE}_mono_export_templates.tpz" -d /tmp/godot-tpz
+          unzip -q "Godot_v${GODOT_RELEASE}_mono_linux_x86_64.zip" -d ~/godot
+          unzip -q "Godot_v${GODOT_RELEASE}_mono_export_templates.tpz" -d /tmp/godot-tpz
           cp -r /tmp/godot-tpz/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
           ls ~/.local/share/godot/export_templates/${GODOT_VERSION}/ | head
 
