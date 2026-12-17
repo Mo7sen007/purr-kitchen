@@ -1,0 +1,37 @@
+# Godot
+.godot/
+.mono/
+
+# Build outputs
+build/
+bin/
+obj/
+*.apk
+*.aab
+
+# Android build template is generated (locally by Godot / in CI from the
+# export templates). Plugin sources live in android-plugin/ (tracked).
+android/
+
+# Keystores / signing material — NEVER commit
+*.keystore
+*.jks
+keystore.properties
+
+# Gradle caches
+.gradle/
+**/.gradle/
+
+# User save data (per-user; never commit)
+save.json
+save.json.bak
+save.json.tmp
+
+# Source asset packs stay local (selected GLBs under assets/ are committed)
+3d_assets/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.user
+.vs/

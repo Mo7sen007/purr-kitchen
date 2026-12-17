@@ -1,0 +1,574 @@
+{
+ "economy": {
+  "kibblesPerMinute": 2,
+  "longBonus60": 1.25,
+  "longBonus90": 1.5,
+  "kitchenTierBonus": 0.25,
+  "streakPerDay": 0.02,
+  "streakCapDays": 14,
+  "goldenWhiskPerk": 0.15,
+  "foodPer10Minutes": 1,
+  "sparklesPerHourSession": 1,
+  "sparklesPerStreakMilestone": 5,
+  "weeklyGoalMinutes": 300,
+  "weeklySparkles": 10,
+  "starterKibbles": 60,
+  "foodHoursPerCatPerUnit": 8.0
+ },
+ "cats": [
+  {
+   "id": "miso",
+   "name": "Miso",
+   "rarity": 0,
+   "weight": 20,
+   "tint": "#B9B3C7",
+   "personality": "Sleepy",
+   "description": "Naps in sunbeams, wakes for fish.",
+   "scale": 1.0
+  },
+  {
+   "id": "pudding",
+   "name": "Pudding",
+   "rarity": 0,
+   "weight": 20,
+   "tint": "#F3E2C7",
+   "personality": "Foodie",
+   "description": "First to the bowl, last to leave.",
+   "scale": 0.88
+  },
+  {
+   "id": "biscuit",
+   "name": "Biscuit",
+   "rarity": 0,
+   "weight": 18,
+   "tint": "#E8A06A",
+   "personality": "Curious",
+   "description": "Inspects every new chair personally.",
+   "scale": 0.96
+  },
+  {
+   "id": "olive",
+   "name": "Olive",
+   "rarity": 1,
+   "weight": 10,
+   "tint": "#9DB38A",
+   "personality": "Sleepy",
+   "description": "A calm little sage in fur.",
+   "comfortItemId": "cat_bed_deluxe",
+   "scale": 0.95
+  },
+  {
+   "id": "sorbet",
+   "name": "Sorbet",
+   "rarity": 1,
+   "weight": 9,
+   "tint": "#F2B8D8",
+   "personality": "Zoomies",
+   "description": "Midnight laps, then instant naps.",
+   "comfortItemId": "toy_mouse",
+   "scale": 0.92
+  },
+  {
+   "id": "mochi",
+   "name": "Mochi",
+   "rarity": 1,
+   "weight": 9,
+   "tint": "#FFF8EC",
+   "personality": "Foodie",
+   "description": "Soft, round, and permanently hopeful.",
+   "comfortItemId": "rug_round",
+   "scale": 1.18
+  },
+  {
+   "id": "pepper",
+   "name": "Pepper",
+   "rarity": 2,
+   "weight": 4,
+   "tint": "#5B5468",
+   "personality": "Curious",
+   "description": "Appears exactly when the timer starts.",
+   "comfortItemId": "bookcase",
+   "scale": 0.94
+  },
+  {
+   "id": "wasabi",
+   "name": "Wasabi",
+   "rarity": 2,
+   "weight": 3,
+   "tint": "#A8D8A8",
+   "mesh": "tiger",
+   "personality": "Zoomies",
+   "description": "Not a tiger. Very small. Very brave.",
+   "comfortItemId": "plant",
+   "scale": 1.0
+  },
+  {
+   "id": "maple",
+   "name": "Maple",
+   "rarity": 2,
+   "weight": 3,
+   "tint": "#D98E4A",
+   "personality": "Royal",
+   "description": "Requires the good sofa. Always.",
+   "comfortItemId": "sofa_deluxe",
+   "scale": 1.12
+  },
+  {
+   "id": "nebula",
+   "name": "Nebula",
+   "rarity": 3,
+   "weight": 1,
+   "tint": "#7B5EA7",
+   "personality": "Royal",
+   "description": "A cat made of dusk and secrets.",
+   "comfortItemId": "lamp_floor",
+   "scale": 1.08
+  },
+  {
+   "id": "solstice",
+   "name": "Solstice",
+   "rarity": 3,
+   "weight": 1,
+   "tint": "#FFB88C",
+   "mesh": "lion",
+   "scale": 1.25,
+   "personality": "Royal",
+   "description": "A tiny sun who accepts treats as tribute.",
+   "comfortItemId": "house_garden"
+  },
+  {
+   "id": "liya",
+   "name": "Liya",
+   "rarity": 3,
+   "weight": 0.35,
+   "tint": "#FFFFFF",
+   "personality": "Royal",
+   "description": "White as fresh milk, with a black ring at her neck and a cap over her head between her ears. A legend among cats \u2014 she chooses her cooks carefully.",
+   "comfortItemId": "cat_bed_deluxe",
+   "scale": 1.06
+  },
+  {
+   "id": "comet",
+   "name": "Comet",
+   "rarity": 3,
+   "weight": 1,
+   "tint": "#B8F0C0",
+   "personality": "Zoomies",
+   "description": "You hear the zoomies before you see Comet.",
+   "comfortItemId": "toy_mouse",
+   "scale": 0.8
+  }
+ ],
+ "items": [
+  {
+   "id": "sofa",
+   "name": "Cozy Sofa",
+   "kind": "furniture",
+   "mesh": "sofa",
+   "priceKibbles": 120,
+   "gridW": 2,
+   "gridD": 1,
+   "targetHeight": 0.85,
+   "description": "Starter sofa.",
+   "solidColor": "#6FA08F"
+  },
+  {
+   "id": "sofa_deluxe",
+   "name": "Royal Velvet Sofa",
+   "kind": "furniture",
+   "mesh": "sofa_long",
+   "priceKibbles": 650,
+   "priceSparkles": 5,
+   "gridW": 3,
+   "gridD": 1,
+   "targetHeight": 0.9,
+   "tint": "#C9B8E8"
+  },
+  {
+   "id": "armchair",
+   "name": "Armchair",
+   "kind": "furniture",
+   "mesh": "lounge_chair",
+   "priceKibbles": 90,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.85,
+   "tint": "#FFB88C"
+  },
+  {
+   "id": "table",
+   "name": "Wooden Table",
+   "kind": "furniture",
+   "mesh": "table",
+   "priceKibbles": 80,
+   "gridW": 2,
+   "gridD": 1,
+   "targetHeight": 0.75
+  },
+  {
+   "id": "chair",
+   "name": "Chair",
+   "kind": "furniture",
+   "mesh": "chair",
+   "priceKibbles": 40,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.8
+  },
+  {
+   "id": "rug_round",
+   "name": "Round Rug",
+   "kind": "decor",
+   "mesh": "rug_round",
+   "priceKibbles": 60,
+   "gridW": 2,
+   "gridD": 2,
+   "targetHeight": 0.04,
+   "solidColor": "#EFE0C8"
+  },
+  {
+   "id": "rug_square",
+   "name": "Square Rug",
+   "kind": "decor",
+   "mesh": "rug_square",
+   "priceKibbles": 60,
+   "gridW": 2,
+   "gridD": 2,
+   "targetHeight": 0.04,
+   "tint": "#7FD6A4",
+   "solidColor": "#A8CDB5"
+  },
+  {
+   "id": "plant",
+   "name": "Potted Plant",
+   "kind": "decor",
+   "mesh": "plant",
+   "priceKibbles": 50,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.7
+  },
+  {
+   "id": "lamp_floor",
+   "name": "Floor Lamp",
+   "kind": "decor",
+   "mesh": "lamp_floor",
+   "priceKibbles": 110,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 1.4,
+   "tint": "#FFB88C"
+  },
+  {
+   "id": "bookcase",
+   "name": "Bookcase",
+   "kind": "furniture",
+   "mesh": "bookcase",
+   "priceKibbles": 150,
+   "gridW": 2,
+   "gridD": 1,
+   "targetHeight": 1.6
+  },
+  {
+   "id": "desk",
+   "name": "Study Desk",
+   "kind": "furniture",
+   "mesh": "desk",
+   "priceKibbles": 140,
+   "gridW": 2,
+   "gridD": 1,
+   "targetHeight": 0.78
+  },
+  {
+   "id": "cat_bed",
+   "name": "Cat Bed",
+   "kind": "bed",
+   "mesh": "cat_bed",
+   "priceKibbles": 70,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.28,
+   "tint": "#FFF8EC"
+  },
+  {
+   "id": "cat_bed_deluxe",
+   "name": "Deluxe Cat Bed",
+   "kind": "bed",
+   "mesh": "cat_bed",
+   "priceKibbles": 300,
+   "priceSparkles": 3,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.34,
+   "tint": "#C9B8E8"
+  },
+  {
+   "id": "toy_mouse",
+   "name": "Toy Mouse",
+   "kind": "toy",
+   "mesh": "",
+   "priceKibbles": 45,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 0.18,
+   "tint": "#F2B8D8"
+  },
+  {
+   "id": "shelf_plant",
+   "name": "Tall Plant",
+   "kind": "decor",
+   "mesh": "plant_tall",
+   "priceKibbles": 95,
+   "gridW": 1,
+   "gridD": 1,
+   "targetHeight": 1.1
+  },
+  {
+   "id": "tv",
+   "name": "Reading Corner TV",
+   "kind": "furniture",
+   "mesh": "table_glass",
+   "priceKibbles": 260,
+   "gridW": 2,
+   "gridD": 1,
+   "targetHeight": 0.6,
+   "tint": "#1E1530"
+  },
+  {
+   "id": "wallpaper_mint",
+   "name": "Mint Wallpaper",
+   "kind": "wallpaper",
+   "priceKibbles": 180,
+   "tint": "#B8F0C0"
+  },
+  {
+   "id": "wallpaper_peach",
+   "name": "Peach Wallpaper",
+   "kind": "wallpaper",
+   "priceKibbles": 180,
+   "tint": "#FFB88C"
+  },
+  {
+   "id": "wallpaper_lavender",
+   "name": "Lavender Wallpaper",
+   "kind": "wallpaper",
+   "priceKibbles": 0,
+   "tint": "#C9B8E8"
+  },
+  {
+   "id": "floor_mint",
+   "name": "Mint Floor",
+   "kind": "floor",
+   "priceKibbles": 220,
+   "tint": "#9ADBB5"
+  },
+  {
+   "id": "floor_plum",
+   "name": "Plum Floor",
+   "kind": "floor",
+   "priceKibbles": 260,
+   "priceSparkles": 2,
+   "tint": "#7B5EA7"
+  },
+  {
+   "id": "floor_wood",
+   "name": "Wood Floor",
+   "kind": "floor",
+   "priceKibbles": 0,
+   "tint": "#C9A876"
+  },
+  {
+   "id": "outfit_peach",
+   "name": "Peach Hoodie",
+   "kind": "outfit",
+   "priceKibbles": 120,
+   "tint": "#FFB88C"
+  },
+  {
+   "id": "outfit_mint",
+   "name": "Mint Sweater",
+   "kind": "outfit",
+   "priceKibbles": 160,
+   "tint": "#7FD6A4"
+  },
+  {
+   "id": "outfit_royal",
+   "name": "Royal Purple Coat",
+   "kind": "outfit",
+   "priceKibbles": 400,
+   "priceSparkles": 4,
+   "tint": "#7B5EA7"
+  },
+  {
+   "id": "kitchen_t2",
+   "name": "Kitchen Tier 2: Pro Range",
+   "kind": "kitchen",
+   "priceKibbles": 800,
+   "unlockNote": "New appliances, recipes & +25% Kibbles"
+  },
+  {
+   "id": "kitchen_t3",
+   "name": "Kitchen Tier 3: Starlight Kitchen",
+   "kind": "kitchen",
+   "priceKibbles": 2000,
+   "priceSparkles": 15,
+   "unlockNote": "Lavish recipes & +50% Kibbles"
+  },
+  {
+   "id": "house_t2",
+   "name": "House Tier 2: Sunny Room",
+   "kind": "house",
+   "priceKibbles": 900,
+   "unlockNote": "Bigger floor, more cats"
+  },
+  {
+   "id": "house_t3",
+   "name": "House Tier 3: Garden Cottage",
+   "kind": "house",
+   "priceKibbles": 2500,
+   "priceSparkles": 20,
+   "unlockNote": "Garden, biggest floor, most cats"
+  },
+  {
+   "id": "perk_golden_whisk",
+   "name": "Golden Whisk Perk",
+   "kind": "perk",
+   "priceKibbles": 600,
+   "priceSparkles": 5,
+   "unlockNote": "+15% Kibbles on every session"
+  }
+ ],
+ "achievements": [
+  {
+   "id": "first_session",
+   "name": "First Bake",
+   "description": "Complete your first focus session",
+   "metric": "sessions_completed",
+   "threshold": 1,
+   "sparkles": 2
+  },
+  {
+   "id": "ten_sessions",
+   "name": "Steady Paws",
+   "description": "Complete 10 sessions",
+   "metric": "sessions_completed",
+   "threshold": 10,
+   "sparkles": 5
+  },
+  {
+   "id": "fifty_sessions",
+   "name": "Kitchen Regular",
+   "description": "Complete 50 sessions",
+   "metric": "sessions_completed",
+   "threshold": 50,
+   "sparkles": 15
+  },
+  {
+   "id": "hour_power",
+   "name": "Deep Focus",
+   "description": "Focus for 60 minutes in total",
+   "metric": "total_minutes",
+   "threshold": 60,
+   "sparkles": 3
+  },
+  {
+   "id": "marathon10",
+   "name": "Marathon Baker",
+   "description": "Focus for 600 minutes in total",
+   "metric": "total_minutes",
+   "threshold": 600,
+   "sparkles": 15
+  },
+  {
+   "id": "streak3",
+   "name": "Day Three",
+   "description": "Reach a 3-day streak",
+   "metric": "streak_days",
+   "threshold": 3,
+   "sparkles": 3
+  },
+  {
+   "id": "streak7",
+   "name": "A Whole Week",
+   "description": "Reach a 7-day streak",
+   "metric": "streak_days",
+   "threshold": 7,
+   "sparkles": 10
+  },
+  {
+   "id": "streak30",
+   "name": "Unbroken Month",
+   "description": "Reach a 30-day streak",
+   "metric": "streak_days",
+   "threshold": 30,
+   "sparkles": 40
+  },
+  {
+   "id": "cat_friend",
+   "name": "Cat Friend",
+   "description": "Meet 3 different cats",
+   "metric": "cats_discovered",
+   "threshold": 3,
+   "sparkles": 3
+  },
+  {
+   "id": "cat_everywhere",
+   "name": "Cat Caf\u00e9",
+   "description": "Meet 8 different cats",
+   "metric": "cats_discovered",
+   "threshold": 8,
+   "sparkles": 12
+  },
+  {
+   "id": "feast",
+   "name": "Head Chef",
+   "description": "Produce 100 food units",
+   "metric": "food_produced",
+   "threshold": 100,
+   "sparkles": 8
+  },
+  {
+   "id": "rich",
+   "name": "Kibble Tycoon",
+   "description": "Earn 5,000 Kibbles in total",
+   "metric": "kibbles_earned",
+   "threshold": 5000,
+   "sparkles": 10
+  }
+ ],
+ "questTemplates": [
+  {
+   "id": "q_minutes",
+   "name": "Daily Cooking",
+   "metric": "minutes",
+   "minTarget": 25,
+   "maxTarget": 75,
+   "kibbleReward": 40
+  },
+  {
+   "id": "q_sessions",
+   "name": "Double Shift",
+   "metric": "sessions",
+   "minTarget": 2,
+   "maxTarget": 3,
+   "kibbleReward": 50
+  },
+  {
+   "id": "q_food",
+   "name": "Full Bowls",
+   "metric": "food",
+   "minTarget": 5,
+   "maxTarget": 15,
+   "kibbleReward": 40
+  },
+  {
+   "id": "q_long",
+   "name": "Slow Simmer",
+   "metric": "long_session",
+   "minTarget": 1,
+   "maxTarget": 1,
+   "kibbleReward": 60,
+   "sparkleReward": 2
+  }
+ ]
+}
