@@ -175,8 +175,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-debug Android build/purr-kitchen-debug.apk 2>&1 | tail -8
+          echo "--- editor settings (android) ---"
+          grep -E "^export/android" ~/.config/godot/editor_settings-4.8.tres || true
+          echo "--- template ---"
+          ls android/build/ | head; grep -n "minSdk" android/build/config.gradle | head -2
+          set +e
+          "$GODOT_BIN" --headless --path . --export-debug Android build/purr-kitchen-debug.apk > /tmp/export.log 2>&1
+          STATUS=$?
+          set -e
+          tail -60 /tmp/export.log
           ls -lh build/
+          exit $STATUS
 
       - name: Verify APK (package / minSdk 29 / targetSdk / portrait / signature)
         run: |
