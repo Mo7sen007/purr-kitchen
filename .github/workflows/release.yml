@@ -156,34 +156,33 @@ jobs:
           "$GODOT_BIN" --headless --path . -- --run-tests 2>&1 | tee /tmp/tests.log | tail -5
           grep -q "ALL TESTS PASSED" /tmp/tests.log
 
-      - name: Materialize Android build template + install plugin
+      - name: Patch export template (minSdk 29 + game plugin) before install
         run: |
           set -euo pipefail
-          # android_source.zip inside the export templates IS the build template.
-          mkdir -p android/build
-          unzip -q -o ~/.local/share/godot/export_templates/${GODOT_VERSION}/android_source.zip -d android/build
-          test -f android/build/build.gradle
-          # minSdk default 29 (Android 10+) in the template, matching gradle_build/min_sdk
-          sed -i -E "s/(minSdk[[:space:]]*:[[:space:]]*)[0-9]+/\129/" android/build/config.gradle
-          grep -n "minSdk" android/build/config.gradle | head -2
-          # our plugin (screen on/off, keep-screen-on, lock task, notification)
-          mkdir -p android/build/src/main/java/org/godotengine/plugin/android/purrkitchen
+          TZIP="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}/android_source.zip"
+          TMP=$(mktemp -d)
+          unzip -q "$TZIP" -d "$TMP"
+          # Android 10+ floor, matching gradle_build/min_sdk in the preset.
+          sed -i -E "s/(minSdk[[:space:]]*:[[:space:]]*)[0-9]+/\129/" "$TMP/config.gradle"
+          grep -n "minSdk" "$TMP/config.gradle" | head -2
+          # Our plugin (screen on/off, keep-screen-on, lock task, notification)
+          mkdir -p "$TMP/src/main/java/org/godotengine/plugin/android/purrkitchen"
           cp android-plugin/PurrKitchenAndroid.java android-plugin/PurrNotificationListener.java \
-             android/build/src/main/java/org/godotengine/plugin/android/purrkitchen/
+             "$TMP/src/main/java/org/godotengine/plugin/android/purrkitchen/"
+          rm "$TZIP"
+          (cd "$TMP" && zip -q -r "$TZIP" .)
+          unzip -Z1 "$TZIP" | grep -c purrkitchen
 
-      - name: Export debug APK
+      - name: Export debug APK (installs patched build template)
         run: |
           set -euo pipefail
           mkdir -p build
-          echo "--- editor settings (android) ---"
-          grep -E "^export/android" ~/.config/godot/editor_settings-4.8.tres || true
-          echo "--- template ---"
-          ls android/build/ | head; grep -n "minSdk" android/build/config.gradle | head -2
           set +e
-          "$GODOT_BIN" --headless --path . --export-debug Android build/purr-kitchen-debug.apk > /tmp/export.log 2>&1
+          "$GODOT_BIN" --headless --path . --install-android-build-template \
+            --export-debug Android build/purr-kitchen-debug.apk > /tmp/export.log 2>&1
           STATUS=$?
           set -e
-          tail -60 /tmp/export.log
+          tail -40 /tmp/export.log
           ls -lh build/
           exit $STATUS
 
@@ -217,6 +216,13 @@ jobs:
           ASSET="build/purr-kitchen-${TAG}-debug.apk"
           cp build/purr-kitchen-debug.apk "$ASSET"
           (cd build && sha256sum "$(basename "$ASSET")" "purr-kitchen-debug.apk" > sha256sums.txt)
-          gh release create "$TAG" "$ASSET" build/sha256sums.txt \
-            --title "Purr Kitchen $TAG" \
-            --notes "Debug-signed APK (sideload: allow installs from Files/Chrome, then open the APK). Portrait-locked, Android 10+. See docs/PHONE_INSTALL.md. SHA-256 in sha256sums.txt."
+          # Idempotent: if the release already exists (e.g. assets uploaded by hand),
+          # re-upload with --clobber instead of failing.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" build/sha256sums.txt --clobber
+            gh release edit "$TAG" --title "Purr Kitchen $TAG"
+          else
+            gh release create "$TAG" "$ASSET" build/sha256sums.txt \
+              --title "Purr Kitchen $TAG" \
+              --notes "Debug-signed APK (sideload: allow installs from Files/Chrome, then open the APK). Portrait-locked, Android 10+. See docs/PHONE_INSTALL.md. SHA-256 in sha256sums.txt."
+          fi
