@@ -43,13 +43,17 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+      # NOTE: ubuntu-latest images ship the Android SDK at $ANDROID_HOME
+      # (/usr/local/lib/android/sdk). setup-android@v3 is avoided: it tries to
+      # install the removed legacy "tools" package and fails on cmdline-tools 16.
       - name: Install Android SDK packages (build-tools 36.1.0 + platform 36)
         run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "build-tools;${BUILD_TOOLS}" "platforms;android-${COMPILE_SDK}" "platform-tools"
+          ls "$ANDROID_SDK_ROOT/build-tools/" "$ANDROID_SDK_ROOT/platforms/"
 
       # --- Godot editor + export templates (cached: ~1.2 GB download) ---
       - name: Cache Godot export templates
