@@ -65,14 +65,20 @@ jobs:
 
       - name: Download Godot ${{ env.GODOT_RELEASE }} mono (editor + templates)
         if: steps.cache-templates.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION} /tmp/godot-dl
           cd /tmp/godot-dl
-          curl -fL -o editor.zip "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip"
-          curl -fL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_${GODOT_RELEASE}_mono_export_templates.tpz"
-          unzip -q editor.zip -d ~/godot
-          unzip -q templates.tpz -d /tmp/godot-tpz
+          # gh/API download: plain curl to release assets 404s from some runners.
+          gh release download "${GODOT_RELEASE}" -R godotengine/godot \
+            -p "Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip" \
+            -p "Godot_${GODOT_RELEASE}_mono_export_templates.tpz" \
+            --dir /tmp/godot-dl
+          ls -lh
+          unzip -q "Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip" -d ~/godot
+          unzip -q "Godot_${GODOT_RELEASE}_mono_export_templates.tpz" -d /tmp/godot-tpz
           cp -r /tmp/godot-tpz/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
           ls ~/.local/share/godot/export_templates/${GODOT_VERSION}/ | head
 
