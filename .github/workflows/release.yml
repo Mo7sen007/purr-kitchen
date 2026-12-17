@@ -69,7 +69,7 @@ jobs:
           set -euo pipefail
           mkdir -p ~/godot ~/.local/share/godot/export_templates/${GODOT_VERSION} /tmp/godot-dl
           cd /tmp/godot-dl
-          curl -fL -o editor.zip "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_${GODOT_RELEASE}_mono_linux.x86_64.zip"
+          curl -fL -o editor.zip "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_${GODOT_RELEASE}_mono_linux_x86_64.zip"
           curl -fL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_${GODOT_RELEASE}_mono_export_templates.tpz"
           unzip -q editor.zip -d ~/godot
           unzip -q templates.tpz -d /tmp/godot-tpz
@@ -91,7 +91,7 @@ jobs:
         id: godot
         run: |
           set -euo pipefail
-          GODOT_BIN=$(find ~/godot -maxdepth 2 -type f -name "Godot_*mono_linux.x86_64" | head -1)
+          GODOT_BIN=$(find ~/godot -maxdepth 2 -type f -name "Godot_*mono_linux*" ! -name "*.zip" | head -1)
           chmod +x "$GODOT_BIN"
           NUPKG_DIR=$(dirname "$(find ~/godot -name "Godot.NET.Sdk.${GODOT_VERSION%%.*}*.nupkg" -o -name "Godot.NET.Sdk.*.nupkg" | head -1)")
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
