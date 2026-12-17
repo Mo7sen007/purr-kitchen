@@ -28,10 +28,13 @@ namespace PurrKitchen.Core
         private long _startMs;
         private long _durationMs;
         private long _graceEndsMs;
+        private bool _graceExtendedForScreenOff;
 
         public TimerState State { get; private set; } = TimerState.Idle;
         public int PlannedMinutes { get; private set; }
         public int GraceSeconds { get; set; } = 5;
+        /// <summary>Grace while the display is off (power button): generous, so a screen-off can never lose a session.</summary>
+        public int ScreenOffGraceSeconds { get; set; } = 120;
         public bool ExemptCalls { get; set; } = true;
         public bool ExemptNotifications { get; set; } = true;
 
@@ -68,9 +71,31 @@ namespace PurrKitchen.Core
             return false;
         }
 
+        /// <summary>Called when the display is confirmed off: extend an active grace generously.</summary>
+        public void ExtendGraceForScreenOff()
+        {
+            if (State != TimerState.Grace || _graceExtendedForScreenOff) return;
+            _graceExtendedForScreenOff = true;
+            _graceEndsMs = Math.Max(_graceEndsMs, _clock.ElapsedMilliseconds + ScreenOffGraceSeconds * 1000L);
+        }
+
+        /// <summary>Cancel a grace window (e.g. a focus-out that turned out not to be leaving the app).</summary>
+        public void CancelGrace()
+        {
+            if (State != TimerState.Grace) return;
+            State = TimerState.Running;
+            _graceEndsMs = long.MaxValue;
+            _graceExtendedForScreenOff = false;
+        }
+
         public void NotifyFocusLost(FocusLossReason reason)
         {
             if (!IsActive) return;
+            if (reason == FocusLossReason.ScreenOff && State == TimerState.Grace)
+            {
+                ExtendGraceForScreenOff();
+                return;
+            }
             switch (reason)
             {
                 case FocusLossReason.ScreenOff:
@@ -91,6 +116,7 @@ namespace PurrKitchen.Core
         {
             if (State == TimerState.Grace)
             {
+                _graceExtendedForScreenOff = false;
                 // Tick first: if grace already expired, this is a failure, not a rescue.
                 if (!Tick() || State == TimerState.Grace) State = TimerState.Running;
             }

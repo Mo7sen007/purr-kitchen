@@ -56,12 +56,14 @@ jobs:
           ls "$ANDROID_SDK_ROOT/build-tools/" "$ANDROID_SDK_ROOT/platforms/"
 
       # --- Godot editor + export templates (cached: ~1.2 GB download) ---
-      - name: Cache Godot export templates
+      - name: Cache Godot editor + export templates
         id: cache-templates
         uses: actions/cache@v4
         with:
-          path: ~/.local/share/godot/export_templates
-          key: godot-templates-${{ env.GODOT_VERSION }}-v1
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-editor-templates-${{ env.GODOT_VERSION }}-v2
 
       - name: Download Godot ${{ env.GODOT_RELEASE }} mono (editor + templates)
         if: steps.cache-templates.outputs.cache-hit != 'true'
@@ -97,7 +99,12 @@ jobs:
         id: godot
         run: |
           set -euo pipefail
-          GODOT_BIN=$(find ~/godot -maxdepth 2 -type f -name "Godot_*mono_linux*" ! -name "*.zip" | head -1)
+          GODOT_BIN=$(find ~/godot -maxdepth 2 -type f -name "Godot_*mono_linux*" ! -name "*.zip" | head -1 || true)
+          if [ -z "${GODOT_BIN:-}" ]; then
+            echo "::error::Godot editor not found in ~/godot (stale cache?). Bump the cache key or clear caches."
+            ls -la ~/godot 2>/dev/null || true
+            exit 1
+          fi
           chmod +x "$GODOT_BIN"
           NUPKG_DIR=$(dirname "$(find ~/godot -name "Godot.NET.Sdk.${GODOT_VERSION%%.*}*.nupkg" -o -name "Godot.NET.Sdk.*.nupkg" | head -1)")
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
@@ -156,7 +163,7 @@ jobs:
           "$GODOT_BIN" --headless --path . -- --run-tests 2>&1 | tee /tmp/tests.log | tail -5
           grep -q "ALL TESTS PASSED" /tmp/tests.log
 
-      - name: Patch export template (minSdk 29 + game plugin) before install
+      - name: Patch export template (minSdk 29 + game plugin + v2 registration)
         run: |
           set -euo pipefail
           TZIP="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}/android_source.zip"
@@ -169,6 +176,21 @@ jobs:
           mkdir -p "$TMP/src/main/java/org/godotengine/plugin/android/purrkitchen"
           cp android-plugin/PurrKitchenAndroid.java android-plugin/PurrNotificationListener.java \
              "$TMP/src/main/java/org/godotengine/plugin/android/purrkitchen/"
+          # v2 plugins MUST be declared in the app manifest or Godot never loads them.
+          python3 - "$TMP/src/main/AndroidManifest.xml" <<'PYEOF'
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          text = path.read_text()
+          meta = ('        <meta-data\n'
+                  '            android:name="org.godotengine.plugin.v2.PurrKitchenAndroid"\n'
+                  '            android:value="org.godotengine.plugin.android.purrkitchen.PurrKitchenAndroid" />\n')
+          if 'org.godotengine.plugin.v2.PurrKitchenAndroid' not in text:
+              assert '</application>' in text, 'no <application> element'
+              text = text.replace('</application>', meta + '    </application>', 1)
+              path.write_text(text)
+          print('plugin registration:', 'org.godotengine.plugin.v2.PurrKitchenAndroid' in path.read_text())
+          PYEOF
           rm "$TZIP"
           (cd "$TMP" && zip -q -r "$TZIP" .)
           unzip -Z1 "$TZIP" | grep -c purrkitchen

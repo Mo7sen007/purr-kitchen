@@ -64,6 +64,34 @@ namespace PurrKitchen.Tests
                     t.ExemptCalls = false; t.NotifyFocusLost(FocusLossReason.IncomingCall);
                     Eq(TimerState.Grace, t.State, "call not exempt");
                 }),
+                ("screen-off during grace extends it generously (power button)", () => {
+                    var c = new FakeClock(); var t = new FocusSessionTimer(c) { GraceSeconds = 5, ScreenOffGraceSeconds = 120 };
+                    t.Start(250);
+                    t.NotifyFocusLost(FocusLossReason.LeftApp);
+                    Eq(TimerState.Grace, t.State, "grace after leaving");
+                    c.Advance(TimeSpan.FromSeconds(3));
+                    t.NotifyFocusLost(FocusLossReason.ScreenOff); // display went off mid-grace
+                    c.Advance(TimeSpan.FromSeconds(30));           // still off, well past 5s grace
+                    True(!t.Tick() && t.State == TimerState.Grace, "screen-off grace survives the normal window");
+                    c.Advance(TimeSpan.FromSeconds(95));           // past the 120s screen-off allowance
+                    True(t.Tick(), "extended grace eventually expires");
+                    Eq(TimerState.FailedFocus, t.State, "failed after extended grace");
+                }),
+                ("screen-off alone never starts a grace", () => {
+                    var c = new FakeClock(); var t = new FocusSessionTimer(c); t.Start(25);
+                    t.NotifyFocusLost(FocusLossReason.ScreenOff);
+                    c.Advance(TimeSpan.FromMinutes(10)); t.Tick();
+                    Eq(TimerState.Running, t.State, "pure screen-off is exempt");
+                }),
+                ("cancelled grace (focus blip) resumes running", () => {
+                    var c = new FakeClock(); var t = new FocusSessionTimer(c) { GraceSeconds = 5 }; t.Start(25);
+                    t.NotifyFocusLost(FocusLossReason.LeftApp);
+                    Eq(TimerState.Grace, t.State, "leaving starts a grace");
+                    t.CancelGrace();
+                    Eq(TimerState.Running, t.State, "resumed");
+                    c.Advance(TimeSpan.FromSeconds(30)); t.Tick();
+                    Eq(TimerState.Running, t.State, "no failure after cancel");
+                }),
                 ("give up fails session", () => {
                     var c = new FakeClock(); var t = new FocusSessionTimer(c); t.Start(25);
                     t.GiveUp(); Eq(TimerState.FailedGiveUp, t.State, "gave up");

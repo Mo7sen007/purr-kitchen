@@ -26,6 +26,7 @@ namespace PurrKitchen
         private GameWorld.AvatarAnimMode _lastPhase = GameWorld.AvatarAnimMode.Idle;
         private float _elapsed, _eatUntil = -1f, _catTickAcc;
         private long _frame;
+        private float _probeAcc;
         private string _screenshotPath;
         private int _fastFrames = -1;
 
@@ -72,6 +73,10 @@ namespace PurrKitchen
 
             _platform = new PlatformBridge();
             AddChild(_platform);
+            // Wire the native screen probe + a deferred (end-of-frame) action for the
+            // power-button ordering race: pause may arrive before the panel reports off.
+            _svc.ScreenInteractiveProbe = () => _platform.IsScreenInteractive();
+            _svc.Deferred = action => CallDeferred(MethodName.RunDeferred, Callable.From(action));
             _platform.FocusLost += reason => _svc.NotifyFocusLost(reason);
             _platform.FocusRegained += () => _svc.NotifyFocusRegained();
 
@@ -123,6 +128,8 @@ namespace PurrKitchen
             }
             GD.Print($"Purr Kitchen ready (screen={screenArg}, cats={_svc.State.Cats.Count}, kibbles={_svc.State.Kibbles})");
         }
+
+        private void RunDeferred(Callable action) => action.Call();
 
         private void AudioMeowDelayed()
         {
@@ -191,7 +198,12 @@ namespace PurrKitchen
         {
             // Snapshot on backgrounding so progress (and any active-session
             // marker for kill detection) is on disk before the OS may kill us.
-            if (what == NotificationApplicationPaused) _svc?.Save();
+            if (_svc != null)
+            {
+                if (what == NotificationApplicationFocusOut) _svc.Focused = false;
+                else if (what == NotificationApplicationPaused) { _svc.Focused = false; _svc.Save(); }
+                else if (what == NotificationApplicationFocusIn || what == NotificationApplicationResumed) _svc.Focused = true;
+            }
             // Android back can also arrive as a close request: navigate first, quit only at Home.
             if (what == NotificationWMCloseRequest)
             {
@@ -205,6 +217,16 @@ namespace PurrKitchen
             _frame++;
             _elapsed += (float)delta;
 
+            // Safety net: if the screen is off while cooking (power button), make any
+            // pending grace generous instead of letting it expire. Cheap: one JNI
+            // probe per second, none on desktop.
+            _probeAcc += (float)delta;
+            if (_probeAcc > 1f && _svc.Timer.IsActive)
+            {
+                _probeAcc = 0f;
+                if (_svc.ScreenInteractiveProbe?.Invoke() == false)
+                    _svc.NotifyFocusLost(FocusLossReason.ScreenOff);
+            }
             _svc.Tick(); // drives completion/failure transitions
 
             if (_svc.Timer.IsActive)

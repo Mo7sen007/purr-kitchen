@@ -25,6 +25,25 @@ namespace PurrKitchen.Core
         private readonly IWallClock _wall;
         private readonly Random _rng;
 
+        /// <summary>Native screen-on/off probe (Android). null = unknown/desktop.</summary>
+        public Func<bool?> ScreenInteractiveProbe;
+        /// <summary>
+        /// Run at the end of the frame after a focus loss. Absorbs the
+        /// power-button ordering race: press the button and the screen turns
+        /// off before the pause notification arrives.
+        /// </summary>
+        public Action<Action> Deferred;
+        private bool _lostDuringSession;
+
+        /// <summary>
+        /// True while a session is cooking and the game window has focus.
+        /// Godot's NOTIFICATION_APPLICATION_FOCUS_OUT is also delivered to the
+        /// engine when the power button turns the screen off, so the focus-out
+        /// path only starts a grace when this flag is set (i.e. a real app
+        /// switch); the pause path asks the screen probe instead.
+        /// </summary>
+        public bool Focused { get; set; } = true;
+
         public GameService(GameData data, SaveService save, IMonotonicClock mono, IWallClock wall, Random rng = null)
         {
             Data = data; _save = save; _mono = mono; _wall = wall;
@@ -90,6 +109,9 @@ namespace PurrKitchen.Core
         private void SyncTimerSettings()
         {
             Timer.GraceSeconds = Math.Max(1, State.Settings.GraceSeconds);
+            // While the display is off the grace only guards against app kills;
+            // keeping it generous means the power button can never lose a session.
+            Timer.ScreenOffGraceSeconds = 120;
             Timer.ExemptCalls = State.Settings.ExemptCalls;
             Timer.ExemptNotifications = State.Settings.ExemptNotifications;
         }
@@ -127,8 +149,65 @@ namespace PurrKitchen.Core
             if (Timer.Tick()) FinishByTimerState();
         }
 
-        public void NotifyFocusLost(FocusLossReason reason) => Timer.NotifyFocusLost(reason);
-        public void NotifyFocusRegained() => Timer.NotifyFocusRegained();
+        public void NotifyFocusLost(FocusLossReason reason)
+        {
+            bool? interactive = ScreenInteractiveProbe?.Invoke();
+            if (reason == FocusLossReason.LeftApp && Timer.IsActive)
+            {
+                if (interactive == true && !Focused)
+                {
+                    // A pause while the display is ON and the window already lost
+                    // focus: the user really left the app (Home / Recents / another app).
+                    _lostDuringSession = true;
+                    Timer.NotifyFocusLost(FocusLossReason.LeftApp);
+                    return;
+                }
+                if (interactive == true && Focused)
+                {
+                    // Focus-out ordering: the window notification arrives first,
+                    // the pause follows. If we start the grace right away we can't
+                    // tell Home from the power button yet, so defer the decision to
+                    // the end of the frame (game resumes -> cancel below).
+                    Deferred?.Invoke(() =>
+                    {
+                        if (Focused || !Timer.IsActive) return;
+                        bool? again = ScreenInteractiveProbe?.Invoke();
+                        if (again == true) { _lostDuringSession = true; Timer.NotifyFocusLost(FocusLossReason.LeftApp); }
+                        else if (again == null)
+                        {
+                            // No probe: conservative grace (closing after 5 s still fails).
+                            _lostDuringSession = true;
+                            Timer.NotifyFocusLost(FocusLossReason.LeftApp);
+                        }
+                    });
+                    return;
+                }
+                // interactive == false: the screen is off -> power button -> exempt.
+                // interactive == null: desktop/unknown -> treat as leaving the app.
+                if (interactive == true) return;
+            }
+            if (reason != FocusLossReason.LeftApp)
+            {
+                Timer.NotifyFocusLost(reason);
+                return;
+            }
+            _lostDuringSession = true;
+            Timer.NotifyFocusLost(FocusLossReason.LeftApp);
+        }
+
+        public void NotifyFocusRegained()
+        {
+            Focused = true;
+            if (!Timer.IsActive) return;
+            if (Timer.State == TimerState.Grace && !_lostDuringSession)
+            {
+                // Only the deferred focus-out started it and the window is back:
+                // this was the power button or a transient blip. Cancel the grace.
+                Timer.CancelGrace();
+            }
+            _lostDuringSession = false;
+            Timer.NotifyFocusRegained();
+        }
 
         public void GiveUp()
         {

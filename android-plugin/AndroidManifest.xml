@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Merge fragment for the Purr Kitchen Android plugin (v2 registration).
+
+  A v2 Godot Android plugin is only loaded when the APP manifest declares it:
+      <meta-data android:name="org.godotengine.plugin.v2.PurrKitchenAndroid"
+                 android:value="org.godotengine.plugin.android.purrkitchen.PurrKitchenAndroid"/>
+  (see https://docs.godotengine.org/en/stable/tutorials/platform/android/android_plugin.html)
+
+  Both scripts inject this block into the generated build template's
+  android/build/src/main/AndroidManifest.xml inside <application>:
+    - CI:   .github/workflows/release.yml ("Patch export template" step)
+    - local: tools/patch_android_plugin_manifest.py
+
+  The game still works without the plugin (C# queries PowerManager directly),
+  but the plugin adds screen on/off broadcasts, strict lock task and the
+  "food ready" notification.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.PurrKitchenAndroid"
+            android:value="org.godotengine.plugin.android.purrkitchen.PurrKitchenAndroid" />
+    </application>
+</manifest>
