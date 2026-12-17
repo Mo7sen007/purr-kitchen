@@ -218,6 +218,8 @@ jobs:
           grep -q "minSdkVersion:'29'" /tmp/badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/badging.txt
           "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "screenOrientation\(0x[0-9a-f]+\)=1$"
+          # v2 plugin must be registered or Godot never loads it (screen-off detection).
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -q "org.godotengine.plugin.v2.PurrKitchenAndroid"
           "$ANDROID_SDK_ROOT/build-tools/${BUILD_TOOLS}/apksigner" verify "$APK"
           echo "APK checks passed"
 
